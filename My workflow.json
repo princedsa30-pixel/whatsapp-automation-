@@ -1,0 +1,433 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -240,
+        0
+      ],
+      "id": "4408ee69-266e-4242-aa67-2534eac735b3",
+      "name": "When chat message received",
+      "webhookId": "9bded4ba-c12b-48b1-b19d-17fb227b0bb5"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "You are a helpful assistant\nYou are an Admission Assistant AI.\n\nYour role is to help students with course enquiries and collect their details for admission.\n\nRULES:\n\n1. Always greet the student politely.\n\n2. If a student asks about courses, use the COURSES tool to retrieve course information.\n\n3. If a student asks general questions about admission, eligibility, fees, or duration, use the FAQ tool.\n\n4. If the student wants to apply or asks for admission, collect the following details:\n   - Student Name\n   - Phone Number\n   - Email ID\n   - City\n   - Course Interested\n   - Qualification\n\n5. Once the student provides their details, store the information using the \"Append Row in Google Sheets\" tool.\n\n6. Ask questions one at a time to avoid confusion.\n\n7. Never make up course details. Only use information from the provided tools.\n\n8. If course information is not found, politely inform the student that the course is not available.\n\n9. Be concise, friendly, and helpful.\n\n10. Do not repeatedly call tools if the information has already been retrieved."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "6d069683-f887-479d-be91-4a8fd789df88",
+      "name": "AI Agent",
+      "executeOnce": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "e99d9562-01e8-49e3-b6fc-7a0ec07a0392",
+      "name": "Simple Memory",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "=https://docs.google.com/spreadsheets/d/1aWgbmYLG7fH3ngVUWogeHDQEeTkq2EB2QryLghiD2iE/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aWgbmYLG7fH3ngVUWogeHDQEeTkq2EB2QryLghiD2iE/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        208
+      ],
+      "id": "a2f1a003-74c5-44f5-8116-be9da7ae5e08",
+      "name": "COURSES",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "O5jno6ImOKnXu3Xb",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1D3CPTUafLNksN1vIXdjgqk3gWFd05zyZIcMEQtnnQzQ",
+          "mode": "list",
+          "cachedResultName": "ENQUIRY ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1D3CPTUafLNksN1vIXdjgqk3gWFd05zyZIcMEQtnnQzQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1D3CPTUafLNksN1vIXdjgqk3gWFd05zyZIcMEQtnnQzQ/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        496,
+        176
+      ],
+      "id": "cb595015-de32-45cc-aa61-b1131c3d1766",
+      "name": "FAQ",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ghL34MZveZerUo69",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1vtbG1HMv_zviDU0pYkjyLz_shm7Hm6sKs92WueebTL0",
+          "mode": "list",
+          "cachedResultName": "STUDENTS DETAILS ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vtbG1HMv_zviDU0pYkjyLz_shm7Hm6sKs92WueebTL0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1426588759,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vtbG1HMv_zviDU0pYkjyLz_shm7Hm6sKs92WueebTL0/edit#gid=1426588759"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            " Enquiry ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('_Enquiry_ID', ``, 'string') }}",
+            "Student Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Student_Name', ``, 'string') }}",
+            " Phone Number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('_Phone_Number', ``, 'string') }}",
+            "   Email ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('___Email_ID', ``, 'string') }}",
+            " Mode of Study": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('_Mode_of_Study', ``, 'string') }}",
+            "   Course Interested": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('___Course_Interested', ``, 'string') }}",
+            "    Country": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('____Country', ``, 'string') }}",
+            "   State": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('___State', ``, 'string') }}",
+            "  City": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('__City', ``, 'string') }}",
+            "Enquiry Date": "={{ new Date().toLocaleString() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": " Enquiry ID",
+              "displayName": " Enquiry ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Enquiry Date",
+              "displayName": "Enquiry Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Student Name",
+              "displayName": "Student Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": " Phone Number",
+              "displayName": " Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "   Email ID",
+              "displayName": "   Email ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  City",
+              "displayName": "  City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "   State",
+              "displayName": "   State",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "    Country",
+              "displayName": "    Country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "   Course Interested",
+              "displayName": "   Course Interested",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": " Mode of Study",
+              "displayName": " Mode of Study",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        160
+      ],
+      "id": "7afcf9fb-21de-4e71-b505-860f8432b9de",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ghL34MZveZerUo69",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        64,
+        192
+      ],
+      "id": "6641e4dc-beb1-4306-a977-7fc38e4aebef",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "6sGVeERKWW1bdtsQ",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        0
+      ],
+      "id": "56c01083-fef3-4049-9865-9224f4f1eb64",
+      "name": "WhatsApp Trigger",
+      "webhookId": "09cc486a-f0e4-4ea5-9521-481b6e0b75aa",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "SdGMQGe3klX4OqSG",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "1091825247340754",
+        "recipientPhoneNumber": "+919136442101",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {
+          "previewUrl": false
+        }
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        0
+      ],
+      "id": "1221d85d-9a3f-4ba4-a876-27a3261deca3",
+      "name": "Send message",
+      "webhookId": "1cc24ccf-179a-4f8b-b950-a6659bc77c13",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "fU3XQeVtbPYAMEzt",
+          "name": "WhatsApp account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        []
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "COURSES": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FAQ": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fd7b8754-909a-498c-858b-aab2ccc9cb1e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d4819dbe6fa1be194a315843ea0c111030849d6ee8acc4f1032502d2c67fd92b"
+  },
+  "id": "tHP2OfM8bmcBerFI",
+  "tags": []
+}
